@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+dist/
+build/
+.coverage
+htmlcov/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Local database clusters / data
+.pgdata/
+pgdata/
+*.pgdata/
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Node (Tier 2 dashboard / gRPC JS)
+node_modules/
+.next/
+out/
+
+# Logs / temp
+*.log
+tmp/
