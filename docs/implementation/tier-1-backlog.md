@@ -6,9 +6,10 @@ against real PostgreSQL. **No Tier 2 work starts until every Tier 1 exit
 criterion in `tier-boundaries.md` passes with executed evidence.** Tier 2 and
 Tier 3 issues are intentionally not opened in this document.
 
-Status at 2026-12-20: **T1-00 and T1-01 implemented (awaiting review/commit);
-remaining issues open.** See `requirement-matrix.md` for the audit baseline and
-v1.3 references.
+Status at 2026-12-20: **T1-01 is committed in `6f9f27c`. T1-00 foundation
+files are implemented and tested but still need their baseline commit;
+remaining issues are open.** See `requirement-matrix.md` for the historical
+audit baseline, current verified evidence, and v1.3 references.
 
 Conventions: every issue lists *Depends on*, *Scope*, *Out of scope*, and
 *Exit evidence*. Idempotency test cases TC-01…13 and TC-15 refer to v1.3's test

@@ -51,7 +51,9 @@ a correctness requirement; correctness depends on PostgreSQL features
 ## Consequences
 
 - Tier 1 tests run locally with installed Postgres; no Docker prerequisite.
-- Connection strings live in `.env` (gitignored) with `.env.example` committed.
+- Connection strings are supplied through the process environment (a local
+  `.env` file is gitignored and not auto-loaded); `.env.example` documents the
+  supported variables and is an inclusion requirement for the baseline commit.
 - Docs record that Docker Compose is supplied in Tier 2 and unverified locally.
 - On another developer's machine Docker may be used instead, via the same
   `TEST_DATABASE_URL` interface.

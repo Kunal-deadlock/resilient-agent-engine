@@ -28,18 +28,22 @@ transition writes them).
 | RUNNING | RETRYING | Transient step failure with budget left: persist `next_retry_at` on the current step, release lease |
 | RUNNING | COMPLETED | All steps terminal-success (`SUCCEEDED`/`FALLBACK_SUCCEEDED`/`SKIPPED`) |
 | RUNNING | FAILED | Non-retryable failure, budget exhausted, fallback exhausted, or internal error |
-| RUNNING | RECOVERING | Recovery claim while lease expired/absent (ADR-003) |
-| RETRYING | RUNNING | Normal claim when retry is due (current step's `execution_steps.next_retry_at <= now()`); recovery from RETRYING goes to RECOVERING instead |
-| RETRYING | RECOVERING | Recovery claim when lease expired/absent (e.g. crash during backoff, or retry-owner crash) |
+| RUNNING | RECOVERING | Recovery claim while lease is expired (non-null) (ADR-003) |
+| RETRYING | RUNNING | Normal dispatcher claim when retry is due (current step's `execution_steps.next_retry_at <= now()`) |
 | RETRYING | FAILED | Terminal failure recorded |
 | RECOVERING | RUNNING | Reconciliation succeeded; replay continues under same lease |
 | RECOVERING | FAILED | Reconciliation indeterminate → `AMBIGUOUS_EXTERNAL_OUTCOME`, or pinned-version incompatible at resume |
-| RUNNING/RETRYING | FAILED | Recovery claim then reconciliation failure (via RECOVERING only) |
+| RUNNING | FAILED | Recovery claim then reconciliation failure (via RECOVERING only) |
 | COMPLETED, FAILED | — | Terminal; never leave |
 | PAUSED, CANCELLED | — | Reserved; no transitions in current scope |
 
 No other transitions are permitted. All state writes occur inside a
 transaction that also writes the event row.
+
+A run in `RETRYING` during backoff remains on the normal dispatcher path and is
+not recovery-eligible. Once a due retry is claimed by the dispatcher it
+transitions to `RUNNING`; if that worker subsequently crashes and its lease
+expires, recovery handles the expired `RUNNING` run.
 
 ### Normal claim (dispatcher)
 

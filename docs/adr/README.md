@@ -9,7 +9,7 @@ Date of initial decisions: 2026-12-18.
 |---|---|---|
 | [ADR-001](ADR-001-sync-only-durability.md) | SYNC-only durability in the current scope | §7.6, §19 |
 | [ADR-002](ADR-002-idempotency-key-format.md) | Idempotency key format | §7.4, TC-15 |
-| [ADR-003](ADR-003-atomic-recovery-claim.md) | Single atomic recovery claim shared by scanner and manual resume | §6.4, §9.3, §9.7, §14.4, TC-10 |
+| [ADR-003](ADR-003-atomic-recovery-claim.md) | Single atomic recovery claim shared by scanner and manual resume | §6.4, §8.6, §9.3, §9.7, §14.4, TC-06, TC-07, TC-11, TC-12 |
 | [ADR-004](ADR-004-run-state-and-lease-transitions.md) | Run-state transitions and lease/fencing rules | §6.1, §6.4, §8.6, TC-07 |
 | [ADR-005](ADR-005-unsafe-resume-error-mapping.md) | Unsafe-resume compatibility error mapping | §7.7, §9.6, TC-14 |
 | [ADR-006](ADR-006-versioning-tier.md) | Pipeline version pinning storage in Tier 1, TC-14 behaviour in Tier 2 | §7.5, §7.7, TC-14 |

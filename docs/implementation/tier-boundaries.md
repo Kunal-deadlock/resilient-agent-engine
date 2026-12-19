@@ -132,10 +132,10 @@ output, commit, date). `[ ]` = not yet met.
   committed and reviewed against v1.3 §9; README, architecture, matrix, backlog
   and known-limitations updated; event/redaction evidence recorded.
 - [ ] **E9 — Reproducible local run.** Documented setup works from a clean
-  checkout on the current machine without Docker (native Postgres option or
-  ephemeral PG17 cluster); the documented command reproduces the Tier 1 test
-  suite green with output recorded. GitHub/CI is explicitly not part of this
-  criterion until a remote exists.
+  checkout on the current machine without Docker using native PostgreSQL 18.7
+  (the ephemeral PG17 cluster option is deferred per ADR-012); the documented
+  command reproduces the Tier 1 test suite green with output recorded.
+  GitHub/CI is explicitly not part of this criterion until a remote exists.
 
 **Tier 1 is complete only when E1–E9 are all ticked.** Then, and only then,
 Tier 2 issues may be opened, starting with the gRPC server.
@@ -164,6 +164,6 @@ final README once Tier 2 begins; it is not used as Tier 1's gate.
 | Phase 1 audit | Done — greenfield, all requirements "None" (`requirement-matrix.md`) |
 | Phase 2 architecture + ADRs | Done — `architecture.md`, ADR-001…013 |
 | Phase 3 Tier 1 backlog | Drafted — T1-00…T1-15 + TC-15 (`tier-1-backlog.md`) |
-| Tier 1 implementation | **In progress** — T1-00 and T1-01 implemented (T1-01 awaiting review/commit); T1-02 onward not started |
+| Tier 1 implementation | **In progress** — T1-01 committed (`6f9f27c`); T1-00 foundation implemented and tested in the working tree, awaiting baseline commit; T1-02 onward not started |
 | Tier 2 | Blocked by Tier 1 exit (E1–E9) |
 | Tier 3 | Blocked by Tier 2 exit |

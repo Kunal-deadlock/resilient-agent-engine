@@ -2,13 +2,15 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-18
-- **References:** v1.3 §6.4 (lease), §9.3 (`resumeExecution`), §9.7, §14.4 (scanner), TC-04, TC-05, TC-10
+- **References:** v1.3 §6.4 (lease), §8.6 (dispatch and recovery), §9.3 (`resumeExecution`), §9.7, §14.4 (scanner), TC-06, TC-07, TC-11, TC-12
 
 ## Context
 
-v1.3 §9.3 restricts manual resume to runs that are `RECOVERING` with no active
-lease, while §6.4/§14.4 require the background scanner to recover runs that
-are still `RUNNING` (or `RETRYING`) with an expired lease. Applying §9.3
+v1.3 §8.6 assigns due `QUEUED` and `RETRYING` runs to the normal dispatcher
+claim, while the recovery scanner handles expired `RUNNING` leases and
+unowned `RECOVERING` runs. v1.3 §9.3 restricts manual resume to runs that are
+`RECOVERING` with no active lease; §9.7 makes clear that resume is recovery,
+not a blanket retry, and permanent `FAILED` runs are terminal. Applying §9.3
 literally would make manual resume almost useless, because the scanner is the
 first thing to move a crashed run into `RECOVERING`. Conversely, if scanner
 and operator run independently, they could both recover the same run and
@@ -18,13 +20,24 @@ double-execute work.
 
 There is **one** function, `claim_run_for_recovery(run_id, actor, owner_id,
 lease_ttl)`, used by the scanner, by `resumeExecution`, and by the operator
-dashboard. Its eligibility predicate is:
+dashboard. Eligibility is limited to an expired `RUNNING` lease or a
+`RECOVERING` run with no active lease (unowned or previous lease expired);
+`RETRYING` is not recovery-eligible. The predicate is:
 
 ```sql
-status IN ('RUNNING', 'RECOVERING', 'RETRYING')
-AND (lease_expires_at IS NULL OR lease_expires_at < now())
+(
+    (status = 'RUNNING'
+        AND lease_expires_at IS NOT NULL
+        AND lease_expires_at < now())
+    OR
+    (status = 'RECOVERING'
+        AND (lease_owner IS NULL OR lease_expires_at < now()))
+)
 AND EXISTS (<unfinished step: status NOT IN ('SUCCEEDED','FALLBACK_SUCCEEDED','SKIPPED')>)
 ```
+
+Due `RETRYING` runs are claimed by the normal dispatcher path (v1.3 §8.6), not
+by `claim_run_for_recovery`, and do not enter recovery reconciliation.
 
 Claiming is a single SQL statement (CTE + `FOR UPDATE SKIP LOCKED`):
 
@@ -48,18 +61,24 @@ Rules:
 - The claimant then runs reconciliation under that lease and either resumes
   execution (`RECOVERING → RUNNING`) or fails the run
   (`AMBIGUOUS_EXTERNAL_OUTCOME`).
-- The scanner calls the same function; it does not have a separate code path.
+- The recovery scanner calls the same function only for expired `RUNNING`
+  leases and eligible `RECOVERING` runs; it does not claim due `RETRYING`
+  runs (those belong to the normal dispatcher).
 - Terminal runs (`COMPLETED`, `FAILED`, and reserved `PAUSED`/`CANCELLED`) are
   never eligible.
 
 ## Consequences
 
-- §9.3's "RECOVERING with expired lease" is read as one of the eligible
-  states, not an exhaustive condition (resolves the §9.3/§9.7 circularity).
+- §9.3's "RECOVERING with expired or absent lease" is one eligible state, not
+  an exhaustive condition (resolves the §9.3/§9.7 circularity).
 - Manual resume of a crashed run currently `RUNNING` with an expired lease is
-  valid and uses the same fencing generation as scanner recovery.
+  valid and uses the same fencing generation as scanner recovery. Manual
+  resume is recovery, not a blanket retry; permanent `FAILED` runs remain
+  terminal.
+- Due `RETRYING` runs stay on the normal dispatcher/backoff path and never
+  enter recovery reconciliation.
 - Tests: double claim leaves one winner; active lease yields conflict; claim
-  only touches eligible runs; terminal runs untouched.
+  only touches eligible runs; `RETRYING` and terminal runs untouched.
 
 ## Alternatives considered
 

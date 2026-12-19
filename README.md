@@ -9,14 +9,21 @@ specified by `AI_Agent_Execution_Management_Project_Documentation_v1.3.docx`.
 
 ## Current status
 
-- **T1-00 development foundation and T1-01 database schema:** `uv` Python 3.12
-  project, validated environment settings (`engine/config.py`), plain-SQL
-  PostgreSQL schema (`migrations/0001_initial_schema.sql`) with a minimal
-  `psycopg` migration runner (`engine/migrations.py`, ADR-013), test DB safety
-  guard and schema/migration tests. No execution engine, worker, API, or
-  frontend exists yet.
-- Phase 1 repository audit: **greenfield at audit time**; findings committed
-  under `docs/audit/`.
+- **Git baseline state (2026-12-20):** T1-01 is committed in `6f9f27c`.
+  The T1-00 foundation files and the remaining baseline documentation (ADRs,
+  requirement matrix, specification files, and audit snapshots) are present in
+  the working tree but still need their baseline commit.
+- **T1-00 development foundation:** `uv` Python 3.12 project, validated
+  environment settings (`engine/config.py`), pytest configuration, test DB
+  safety guard, and config tests. Implemented and tested; baseline commit
+  pending.
+- **T1-01 database schema and migrations:** plain-SQL PostgreSQL schema
+  (`migrations/0001_initial_schema.sql`) with a minimal `psycopg` migration
+  runner (`engine/migrations.py`, ADR-013) and schema/migration tests.
+  Committed in `6f9f27c`. No execution engine, worker, API, or frontend exists
+  yet.
+- Phase 1 repository audit: **greenfield at audit time**; historical findings
+  are recorded under `docs/audit/` and are pending the baseline commit.
 - Phase 2 architecture and 13 ADRs are recorded in `docs/`.
 - Phase 3 Tier 1 backlog is drafted in `docs/implementation/tier-1-backlog.md`;
   T1-02 onward has not started. **No Tier 2 work may start until every Tier 1
@@ -30,7 +37,7 @@ specified by `AI_Agent_Execution_Management_Project_Documentation_v1.3.docx`.
 | `AI_Agent_Execution_Management_Project_Documentation_v1.3.docx` | Authoritative specification (source of truth) |
 | `docs/architecture.md` | System architecture, component boundaries, state machines, transaction/fencing rules, tier gates |
 | `docs/adr/` | Architecture Decision Records ADR-001 … ADR-013 |
-| `docs/implementation/requirement-matrix.md` | v1.3 requirement → implementation status (all "None" at audit) → required evidence → tier |
+| `docs/implementation/requirement-matrix.md` | v1.3 requirement → Phase 1 audit baseline and current T1-00/T1-01 status → required evidence → tier |
 | `docs/implementation/tier-1-backlog.md` | Ordered Tier 1 issues T1-00 … T1-15 and TC-15 |
 | `docs/implementation/tier-boundaries.md` | Tier 1 / 2 / 3 scope, gate rules, Tier 1 exit checklist (separate from §18) |
 

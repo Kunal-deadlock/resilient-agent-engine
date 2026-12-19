@@ -218,8 +218,14 @@ Full transition table, lease fields, and the **fencing guard** are normative in
 Eligibility:
 
 ```
-status IN ('RUNNING','RECOVERING','RETRYING')
-AND (lease_expires_at IS NULL OR lease_expires_at < now())
+(
+    (status = 'RUNNING'
+        AND lease_expires_at IS NOT NULL
+        AND lease_expires_at < now())
+    OR
+    (status = 'RECOVERING'
+        AND (lease_owner IS NULL OR lease_expires_at < now()))
+)
 AND EXISTS (step with status NOT IN ('SUCCEEDED','FALLBACK_SUCCEEDED','SKIPPED'))
 ```
 
