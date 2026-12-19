@@ -7,16 +7,17 @@ specified by `AI_Agent_Execution_Management_Project_Documentation_v1.3.docx`.
 > (`..._REVISED.docx`) and v1.2 documents in this directory are historical
 > inputs only and are not requirements.
 
-## Current status (2026-12-18)
+## Current status
 
-- **Documentation baseline only.** No implementation code, schema, contracts or
-  tests exist yet.
-- Phase 1 repository audit: **greenfield** — the only pre-existing files were
-  the four specification documents.
+- **T1-00 development foundation:** `uv` Python 3.12 project, validated
+  environment settings (`engine/config.py`), pytest configuration, and a
+  read-only PostgreSQL connectivity smoke test. No execution engine, schema,
+  migrations, API, or frontend exists yet.
+- Phase 1 repository audit: **greenfield at audit time**; findings committed
+  under `docs/audit/`.
 - Phase 2 architecture and 12 ADRs are recorded in `docs/`.
-- Phase 3 Tier 1 backlog is drafted in `docs/implementation/tier-1-backlog.md`.
-- Tier 1 has **not** started: no issue is opened for implementation until the
-  backlog is reviewed. **No Tier 2 work may start until every Tier 1 exit
+- Phase 3 Tier 1 backlog is drafted in `docs/implementation/tier-1-backlog.md`;
+  T1-01 has not started. **No Tier 2 work may start until every Tier 1 exit
   criterion passes with executed test evidence** (see
   `docs/implementation/tier-boundaries.md`).
 
@@ -40,3 +41,32 @@ specified by `AI_Agent_Execution_Management_Project_Documentation_v1.3.docx`.
   already-installed native instance; CI uses a GitHub Actions service
   container. See ADR-012 and `docs/architecture.md` §15.
 - GitHub hosting is deferred; the repository is local-only for now.
+
+## Local development (Tier 1)
+
+Requires Python 3.12 (pinned in `.python-version`, installed automatically by
+`uv`) and the native PostgreSQL 18.7 instance on `127.0.0.1:5432` (no Docker).
+Only the dedicated databases `agent_execution_dev` and `agent_execution_test`
+are used; never connect to or modify `credvault*` databases, roles, or server
+configuration.
+
+```powershell
+uv sync
+uv run pytest tests/test_config.py -v
+$env:TEST_DATABASE_URL = "postgresql://postgres@127.0.0.1:5432/agent_execution_test"
+uv run pytest -v
+```
+
+- `.env.example` lists every supported environment variable
+  (`APP_ENV`, `LOG_LEVEL`, `DATABASE_URL`, `TEST_DATABASE_URL`,
+  `RUN_LEASE_TTL_SECONDS`, `RUN_HEARTBEAT_INTERVAL_SECS`,
+  `RECOVERY_SCAN_INTERVAL_SECS`, `WORKER_POLL_INTERVAL_SECS`,
+  `MAX_ATTEMPTS_DEFAULT`, `BASE_DELAY_SECONDS`, `BACKOFF_MULTIPLIER`,
+  `MAX_DELAY_SECONDS`, `FAULT_INJECTION_ENABLED`). Settings are read from the
+  process environment; real `.env` files are gitignored and not auto-loaded.
+- The live connectivity test is **skipped** when `TEST_DATABASE_URL` is unset.
+  When set, it requires a loopback host and database name
+  `agent_execution_test`, and executes read-only queries only.
+- `FAULT_INJECTION_ENABLED=true` is rejected when `APP_ENV=production`.
+- If local PostgreSQL authentication fails, stop; do not change server
+  authentication or global configuration.
